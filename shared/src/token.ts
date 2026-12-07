@@ -6,6 +6,8 @@
 
 export const TOKEN_MINT = "FuKY3dk7QmpbDdQRjzbjB3G6PiCuqKNvN4dAWDpwpump";
 export const TOKEN_SYMBOL = "$OpenIndex";
+/** Where to buy it (the token's pump.fun page). Link to it; the copy never names the platform. */
+export const TOKEN_BUY_URL = `https://pump.fun/coin/${TOKEN_MINT}`;
 export const TOKEN_DECIMALS = 6;
 /** The mint is owned by Token-2022, not the original SPL Token program. */
 export const TOKEN_PROGRAM_ID = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";

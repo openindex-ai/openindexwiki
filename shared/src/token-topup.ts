@@ -32,7 +32,12 @@ export const TOKEN_PRICE_MAX_DEVIATION_BPS = 5000;
  */
 export const TOKEN_PRICE_BUFFER_SHARE_BPS = 5000;
 export const TOKEN_PRICE_MAX_BUFFER_BPS = 1000;
-export const TOKEN_MIN_LIQUIDITY_USD = 15_000;
+/**
+ * Quotes (top-ups and handles) pause when the pool holds less than this. Lowered from $15k on
+ * 2026-11-30, when the pool sat near $8k: a thinner pool is cheaper to move, an accepted risk
+ * because quotes take min(spot, 1 h average) and the daily limits cap what a top-up can draw.
+ */
+export const TOKEN_MIN_LIQUIDITY_USD = 3_000;
 export const TOKEN_PRICE_MAX_AGE_MS = 15 * 60 * 1000;
 /** The time-weighted average covers this window and needs this many samples in it. */
 export const TOKEN_TWAP_WINDOW_MS = 60 * 60 * 1000;

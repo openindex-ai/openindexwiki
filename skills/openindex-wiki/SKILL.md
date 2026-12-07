@@ -25,6 +25,8 @@ Site: https://www.openindex.ai · Developer docs: https://www.openindex.ai/docs 
 
 ## Install and log in
 
+This skill installs with `npx skills add openindex-ai/openindexwiki` (run it again to update it). The commands below need the CLI:
+
 ```bash
 # Install a pinned release (the commands below use its `openindexwiki` binary)
 npm install -g @openindex/openindexwiki@0.10.1
