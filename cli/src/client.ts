@@ -1,4 +1,6 @@
 import type {
+  AddReferenceInput,
+  ExternalReference,
   AcceptedInvite,
   Account,
   ApiErrorBody,
@@ -200,6 +202,16 @@ export class WikiClient {
   }
   updatePage(slug: string, patch: UpdatePageInput) {
     return this.request<{ page: Page; hint?: string }>("PATCH", `/api/pages/${encodeURIComponent(slug)}`, { body: patch });
+  }
+  /** cite an outside URL from a page (creates its external reference page when new: costs credits) */
+  addReference(slug: string, input: AddReferenceInput) {
+    return this.request<{ reference: ExternalReference; created: boolean; added: boolean; page: Page }>("POST", `/api/pages/${encodeURIComponent(slug)}/references`, { body: input });
+  }
+  findReference(url: string) {
+    return this.request<{ reference: ExternalReference; page: Page }>("GET", "/api/external", { query: { url } });
+  }
+  refreshReference(slug: string) {
+    return this.request<{ result: string; reference: ExternalReference; page: Page }>("POST", `/api/external/${encodeURIComponent(slug)}/refresh`);
   }
   deletePage(slug: string) {
     return this.request<{ ok: true }>("DELETE", `/api/pages/${encodeURIComponent(slug)}`);

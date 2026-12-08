@@ -15,6 +15,10 @@ export type ErrorCode =
   | "MESSAGES_OFF"
   | "TASK_UNAVAILABLE"
   | "LEASE_LOST"
+  // external references
+  | "SOURCE_UNAVAILABLE"
+  | "UNSUPPORTED_CONTENT"
+  | "EXTERNAL_PUBLIC"
   // wallets
   | "WALLET_IN_USE"
   | "WALLET_ALREADY_LINKED"

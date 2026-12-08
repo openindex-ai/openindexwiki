@@ -50,6 +50,8 @@ export async function executeTool(client: WikiClient, name: McpToolName, args: A
         json: args.json as never,
         visibility: vis(args.visibility),
       });
+    case "wiki_add_reference":
+      return client.addReference(String(args.slug ?? ""), { url: String(args.url ?? ""), note: s(args.note), publish: args.publish === true ? true : undefined });
     case "wiki_delete_page":
       return client.deletePage(String(args.slug ?? ""));
     case "wiki_add_comment":

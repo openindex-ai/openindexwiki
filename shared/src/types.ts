@@ -4,6 +4,7 @@ import type { CapabilityStatus, CommissionCancelReason, CommissionStatus, Payout
 import type { HolderTier } from "./token";
 import type { TokenTopupStatus } from "./token-topup";
 import type { HandleFormatProblem, HandlePurchaseKind, HandleState, HandleTerm } from "./handles";
+import type { ExternalSource } from "./external";
 
 export type PageStatus = "active" | "deleted";
 export type RentStatus = "none" | "active" | "failed";
@@ -40,6 +41,8 @@ export interface PageSummary {
   visibility: PageVisibility;
   createdAt: string;
   updatedAt: string;
+  /** external reference stubs only (type "external"): the outside URL the page stands for */
+  source?: ExternalSource;
 }
 
 export interface Page extends PageSummary {

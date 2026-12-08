@@ -29,6 +29,7 @@ function pageText(r: PageResponse): string {
   const { page, backlinks, backlinkCount, linkTargets } = r;
   const lines = [`# ${page.title}`, `${page.url}  ·  by ${page.ownerName}  ·  v${page.version}  ·  updated ${page.updatedAt.slice(0, 10)}`];
   if (page.type) lines.push(`type: ${page.type}`);
+  if (page.source) lines.push(`source: ${page.source.url} (${page.source.status}${page.source.checkedAt ? `, checked ${page.source.checkedAt.slice(0, 10)}` : ""}) — indexed for search, read it at the source`);
   if (page.tags.length) lines.push(`tags: ${page.tags.map((t) => "#" + t).join(" ")}`);
   if (page.visibility === "private") lines.push("visibility: private (only the owner and members can read this page)");
   if (page.rent.active > 0) lines.push(`rent: ${cents(page.rent.active)}/day (${page.rent.status})`);
@@ -135,6 +136,48 @@ export function registerPageCommands(program: Command) {
       }
     },
   );
+
+  const reference = program.command("reference").alias("ref").description("Cite outside sources: indexed for search, never copied");
+  reference
+    .command("add <slug> <url>")
+    .description("Cite <url> from page <slug> (adds it under ## References; a new source costs credits, an existing one is free)")
+    .option("--note <text>", "shown after the link")
+    .option("--publish", "allow citing from a private page (the source's reference page and its URL are public)")
+    .action(async (slug: string, url: string, opts: { note?: string; publish?: boolean }) => {
+      try {
+        const r = await requireAuth().addReference(slug, { url, note: opts.note, publish: opts.publish });
+        print(r, () =>
+          [
+            `${r.added ? "Cited" : "Already cited"} ${r.reference.url} from /page/${slug}`,
+            `reference: /page/${r.reference.slug}  ${r.reference.title}  (${r.reference.status}${r.created ? ", new: indexed now" : ""})`,
+          ].join("\n"),
+        );
+      } catch (err) {
+        fail(err);
+      }
+    });
+  reference
+    .command("get <url>")
+    .description("Show the reference page of a URL, if someone added it")
+    .action(async (url: string) => {
+      try {
+        const r = await getClient().findReference(url);
+        print(r, () => `/page/${r.reference.slug}  ${r.reference.title}\n${r.reference.url}  (${r.reference.status}, checked ${r.reference.checkedAt?.slice(0, 10) ?? "never"})\n${r.reference.summary}`);
+      } catch (err) {
+        fail(err);
+      }
+    });
+  reference
+    .command("refresh <slug>")
+    .description("Re-fetch a source now (free; skipped within an hour of the last check)")
+    .action(async (slug: string) => {
+      try {
+        const r = await requireAuth().refreshReference(slug);
+        print(r, () => `${r.result}: /page/${r.reference.slug} (${r.reference.status})`);
+      } catch (err) {
+        fail(err);
+      }
+    });
 
   program
     .command("delete <slug>")

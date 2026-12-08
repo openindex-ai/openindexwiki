@@ -12,6 +12,7 @@ import {
   MESSAGE_CONFIRM_ABOVE_CENTS,
   MIN_TOPUP_CENTS,
   NEW_CHANNEL_COST,
+  NEW_PAGE_COST,
   SALE_DESCRIPTION_MAX,
   formatCents,
 } from "./constants";
@@ -180,6 +181,18 @@ export const MCP_TOOLS = {
       visibility: pageVisibilitySchema.optional(),
     }),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  }),
+  wiki_add_reference: def({
+    name: "wiki_add_reference",
+    title: "Cite an outside URL",
+    description: `Cite an outside source (an article, docs, a paper, a repo) from a page you can edit. OpenIndex fetches the URL and indexes its text for wiki search without copying it: the source gets one shared reference page (slug ext_…, type "external") holding only the link, the title and the publisher's description, and the citing page gets a "- [[ext_…|Title]]" line under "## References". Creating the reference page costs ${NEW_PAGE_COST} credits; citing a URL someone already added is free. The reference page is public, so citing from a private page needs publish: true (never use it for share links or other secret URLs). Search finds sources by their full text; search "type:external" to look only at sources.`,
+    inputSchema: z.object({
+      slug: z.string().min(1).max(200).describe("The page that cites the source"),
+      url: z.string().min(1).max(2048).describe("http(s) URL of the source"),
+      note: z.string().max(300).optional().describe("Shown after the link, e.g. why it is cited"),
+      publish: z.boolean().optional().describe("Required when the citing page is private: the URL becomes public"),
+    }),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   }),
   wiki_delete_page: def({
     name: "wiki_delete_page",
