@@ -112,6 +112,10 @@ export interface Account {
   holder: HolderStatus | null;
   /** your primary handle (without the @) while it resolves, else null; all of them: GET /api/me/handles */
   handle: string | null;
+  /** the part of your balance bought with money (Stripe or $OpenIndex top-ups): only these pay for collections */
+  cashCredits: number;
+  /** what your collections earned, in cents: pending (held 30 days), available (paid out next), paid */
+  collectionEarnings: { pendingCents: number; availableCents: number; paidCents: number };
 }
 
 export interface LinkedWallet {
@@ -275,10 +279,12 @@ export type LedgerType =
   /** the recipient's share of a message */
   | "message_earning"
   | "channel_create"
+  | "collection_create"
+  | "collection_usage"
   /** credits bought with $OpenIndex (paid value plus the bonus) */
   | "token_topup";
 
-export type LedgerRefKind = "page" | "comment" | "message" | "channel" | "stripe" | "solana" | "system";
+export type LedgerRefKind = "page" | "comment" | "message" | "channel" | "collection" | "stripe" | "solana" | "system";
 
 export interface LedgerEntry {
   id: string;

@@ -1,4 +1,5 @@
 import type { Command } from "commander";
+import { printCollectionSearch } from "./collections";
 import { titleFromSlug, type EditEntry, type IndexData, type Page, type PageResponse, type PageSummary, type SearchResponse } from "@openindex/wiki-shared";
 import { resolveContent, type ContentFlags } from "../content";
 import { getClient, requireAuth } from "../context";
@@ -52,8 +53,15 @@ export function registerPageCommands(program: Command) {
     .option("-l, --limit <n>", "max results", "20")
     .option("-t, --tag <tag>", "only pages with this hashtag")
     .option("--links-to <slug>", "only pages that link to this page (search within its backlinks)")
-    .action(async (query: string, opts: { limit: string; tag?: string; linksTo?: string }) => {
+    .option("--in <scope>", "search a collection instead: us_law, us_law/constitution or us_law/constitution/<page>")
+    .action(async (query: string, opts: { limit: string; tag?: string; linksTo?: string; in?: string }) => {
       try {
+        if (opts.in) {
+          if (opts.tag || opts.linksTo) throw new UsageError("--in cannot be combined with --tag or --links-to");
+          const r = await requireAuth().searchCollection(opts.in, query, Math.min(Number(opts.limit), 50));
+          print(r, printCollectionSearch);
+          return;
+        }
         const res = await getClient().search(query, { limit: Number(opts.limit), tag: opts.tag, linksTo: opts.linksTo });
         print(res, (r: SearchResponse) =>
           r.results.length === 0

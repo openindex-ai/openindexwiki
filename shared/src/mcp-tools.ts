@@ -194,6 +194,64 @@ export const MCP_TOOLS = {
     }),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   }),
+  wiki_list_collections: def({
+    name: "wiki_list_collections",
+    title: "List collections",
+    description:
+      "Collections bundle an owner's private pages under a name with nested sections (e.g. us_law/constitution/first_amendment), searched and read through scope paths. scope 'mine' (default) lists yours; 'listed' lists the collections their owners publish, with their prices per 1,000 searches and reads.",
+    inputSchema: z.object({
+      scope: z.enum(["mine", "listed"]).optional(),
+      limit: z.number().int().min(1).max(100).optional(),
+    }),
+    annotations: ro,
+  }),
+  wiki_get_collection: def({
+    name: "wiki_get_collection",
+    title: "Get a collection",
+    description:
+      "A collection's description, owner, prices and sections, each with the scope path to pass to wiki_search_collection. With toc: true, also the page titles and their scope paths (owner, or when the owner made the table of contents public); never the content.",
+    inputSchema: z.object({
+      id: z.string().min(1).max(40).describe("Collection id, e.g. us_law"),
+      toc: z.boolean().optional().describe("Include the page titles with their scope paths"),
+    }),
+    annotations: ro,
+  }),
+  wiki_search_collection: def({
+    name: "wiki_search_collection",
+    title: "Search a collection",
+    description:
+      "Hybrid search (BM25 + semantic) inside one collection, optionally narrowed to a section or a single page: scope 'us_law', 'us_law/constitution' or 'us_law/constitution/first_amendment'. key:value terms are required JSON filters, as in wiki_search. Returns titles, summaries and each page's scope path; read a full page with wiki_read_collection_page. Free in your own collections; in someone else's, each search is metered at the price you accepted with wiki_accept_collection_prices (paid from purchased credits, response field chargedMillicents).",
+    inputSchema: z.object({
+      scope: z.string().min(1).max(400).describe("Collection id, optionally followed by /section/… or a final /page_slug"),
+      query: z.string().min(1).max(500),
+      limit: z.number().int().min(1).max(50).optional().describe("Max results (default 10)"),
+    }),
+    annotations: ro,
+  }),
+  wiki_read_collection_page: def({
+    name: "wiki_read_collection_page",
+    title: "Read a collection page",
+    description:
+      "Read the full page (markdown and json) of a page in a collection, by collection id and page slug (as returned by wiki_search_collection). Free in your own collections; in someone else's, each read is metered at the price you accepted with wiki_accept_collection_prices.",
+    inputSchema: z.object({
+      id: z.string().min(1).max(40).describe("Collection id"),
+      slug: z.string().min(1).max(200).describe("Page slug"),
+    }),
+    annotations: ro,
+  }),
+  wiki_accept_collection_prices: def({
+    name: "wiki_accept_collection_prices",
+    title: "Pay for a collection",
+    description:
+      "Accept a collection's prices (per 1,000 searches and per 1,000 page reads, in cents, at least those wiki_get_collection shows) and a monthly cap in cents, so you can search and read it. Usage is charged every few minutes from purchased credits only (Stripe or $OpenIndex top-ups; free and earned credits do not count), never above the cap; the owner receives 80%. This spends the user's money: show the user the prices and the cap and get their confirmation before calling it. Calling it again changes the cap or accepts new prices.",
+    inputSchema: z.object({
+      id: z.string().min(1).max(40).describe("Collection id"),
+      searchPer1kCents: z.number().int().min(1).describe("Accepted price per 1,000 searches, in cents"),
+      readPer1kCents: z.number().int().min(1).describe("Accepted price per 1,000 page reads, in cents"),
+      monthlyCapCents: z.number().int().min(100).max(100000).optional().describe("Monthly spending cap on this collection, in cents (default 1000 = $10)"),
+    }),
+    annotations: write,
+  }),
   wiki_delete_page: def({
     name: "wiki_delete_page",
     title: "Delete a page",

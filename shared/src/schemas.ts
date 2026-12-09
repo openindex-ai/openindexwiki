@@ -153,6 +153,8 @@ export const searchQuerySchema = z.object({
   tag: z.string().trim().max(50).optional(),
   /** restrict results to pages that link to this slug */
   linksTo: z.string().trim().max(200).optional(),
+  /** search a collection instead: us_law or us_law/constitution (same as GET /api/collections/{id}/search) */
+  collection: z.string().trim().max(400).optional(),
 });
 
 export const backlinksQuerySchema = z.object({

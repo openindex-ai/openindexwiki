@@ -10,6 +10,7 @@ export * from "./slug";
 export * from "./links";
 export * from "./page-types";
 export * from "./external";
+export * from "./collections";
 export * from "./channels";
 export * from "./duration";
 export * from "./tasks";

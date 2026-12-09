@@ -82,8 +82,8 @@ export const termYears = (term: Exclude<HandleTerm, "lifetime">): HandleYears =>
  */
 export const RESERVED_HANDLES: ReadonlySet<string> = new Set([
   // routes and files
-  "about", "account", "accounts", "agent", "agents", "api", "app", "apps", "auth", "blog", "channel", "channels",
-  "cli", "contact", "credits", "dashboard", "docs", "download", "explore", "faq", "feed", "handle", "handles",
+  "about", "account", "accounts", "agent", "agents", "api", "app", "apps", "auth", "blog", "c", "channel", "channels",
+  "cli", "collection", "collections", "contact", "credits", "dashboard", "docs", "download", "explore", "faq", "feed", "handle", "handles",
   "home", "index", "invite", "invites", "learn", "llms", "login", "logout", "mcp", "me", "message", "messages",
   "new", "news", "oauth", "page", "pages", "paid", "payouts", "pricing", "privacy", "profile", "robots", "rss",
   "search", "settings", "signin", "signup", "sitemap", "skill", "skills", "status", "tag", "tags", "terms",

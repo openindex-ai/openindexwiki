@@ -50,6 +50,25 @@ export async function executeTool(client: WikiClient, name: McpToolName, args: A
         json: args.json as never,
         visibility: vis(args.visibility),
       });
+    case "wiki_list_collections":
+      return client.listCollections({ scope: args.scope as "mine" | "listed" | undefined, limit: n(args.limit) });
+    case "wiki_get_collection": {
+      const id = String(args.id ?? "");
+      const { collection } = await client.getCollection(id);
+      const mine = collection.role === "owner";
+      const access = mine ? null : await client.getCollectionAccess(id).then((r) => r.access).catch(() => null);
+      return { collection, ...(mine ? {} : { access }), ...(args.toc === true ? { toc: await client.collectionTree(id) } : {}) };
+    }
+    case "wiki_accept_collection_prices":
+      return client.acceptCollectionPrices(String(args.id ?? ""), {
+        searchPer1kCents: Number(args.searchPer1kCents),
+        readPer1kCents: Number(args.readPer1kCents),
+        monthlyCapCents: n(args.monthlyCapCents),
+      });
+    case "wiki_search_collection":
+      return client.searchCollection(String(args.scope ?? ""), String(args.query ?? ""), n(args.limit));
+    case "wiki_read_collection_page":
+      return client.readCollectionPage(String(args.id ?? ""), String(args.slug ?? ""));
     case "wiki_add_reference":
       return client.addReference(String(args.slug ?? ""), { url: String(args.url ?? ""), note: s(args.note), publish: args.publish === true ? true : undefined });
     case "wiki_delete_page":

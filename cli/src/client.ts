@@ -1,5 +1,14 @@
 import type {
   AddReferenceInput,
+  Collection,
+  CollectionBuildResult,
+  CollectionAccess,
+  CollectionEarningsSummary,
+  CollectionSearchResponse,
+  EnableCollectionAccessInput,
+  CollectionToc,
+  CreateCollectionInput,
+  UpdateCollectionInput,
   ExternalReference,
   AcceptedInvite,
   Account,
@@ -206,6 +215,51 @@ export class WikiClient {
   /** cite an outside URL from a page (creates its external reference page when new: costs credits) */
   addReference(slug: string, input: AddReferenceInput) {
     return this.request<{ reference: ExternalReference; created: boolean; added: boolean; page: Page }>("POST", `/api/pages/${encodeURIComponent(slug)}/references`, { body: input });
+  }
+  listCollections(opts: { scope?: "mine" | "listed"; limit?: number } = {}) {
+    return this.request<{ collections: Collection[] }>("GET", "/api/collections", { query: opts });
+  }
+  getCollection(id: string) {
+    return this.request<{ collection: Collection }>("GET", `/api/collections/${encodeURIComponent(id)}`);
+  }
+  collectionTree(id: string) {
+    return this.request<CollectionToc>("GET", `/api/collections/${encodeURIComponent(id)}/tree`);
+  }
+  /** costs credits (a new collection) */
+  createCollection(input: CreateCollectionInput) {
+    return this.request<CollectionBuildResult>("POST", "/api/collections", { body: input });
+  }
+  updateCollection(id: string, patch: UpdateCollectionInput) {
+    return this.request<CollectionBuildResult | { collection: Collection }>("PATCH", `/api/collections/${encodeURIComponent(id)}`, { body: patch });
+  }
+  buildCollection(id: string) {
+    return this.request<CollectionBuildResult>("POST", `/api/collections/${encodeURIComponent(id)}/build`);
+  }
+  deleteCollection(id: string) {
+    return this.request<{ deleted: true }>("DELETE", `/api/collections/${encodeURIComponent(id)}`);
+  }
+  /** scope: us_law, us_law/constitution or us_law/constitution/first_amendment */
+  searchCollection(scope: string, q: string, limit?: number) {
+    const [id, ...rest] = scope.replace(/^\/+|\/+$/g, "").split("/");
+    return this.request<CollectionSearchResponse>("GET", `/api/collections/${encodeURIComponent(id)}/search`, { query: { q, scope: rest.join("/") || undefined, limit } });
+  }
+  readCollectionPage(id: string, slug: string) {
+    return this.request<{ collection: string; scope: string; page: Page; chargedMillicents?: number }>("GET", `/api/collections/${encodeURIComponent(id)}/pages/${encodeURIComponent(slug)}`);
+  }
+  getCollectionAccess(id: string) {
+    return this.request<{ access: CollectionAccess | null }>("GET", `/api/collections/${encodeURIComponent(id)}/access`);
+  }
+  acceptCollectionPrices(id: string, input: EnableCollectionAccessInput) {
+    return this.request<{ access: CollectionAccess }>("POST", `/api/collections/${encodeURIComponent(id)}/access`, { body: input });
+  }
+  revokeCollectionAccess(id: string) {
+    return this.request<{ revoked: boolean }>("DELETE", `/api/collections/${encodeURIComponent(id)}/access`);
+  }
+  collectionEarnings() {
+    return this.request<{ earnings: CollectionEarningsSummary }>("GET", "/api/payouts/collections");
+  }
+  myCollectionAccess() {
+    return this.request<{ access: CollectionAccess[] }>("GET", "/api/me/collection-access");
   }
   findReference(url: string) {
     return this.request<{ reference: ExternalReference; page: Page }>("GET", "/api/external", { query: { url } });

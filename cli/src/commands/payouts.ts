@@ -5,6 +5,7 @@ import {
   MIN_SALE_CENTS,
   formatBps,
   formatCents,
+  type CollectionEarningsSummary,
   type PayoutsOnboardingLink,
   type PayoutsStatus,
   type Sale,
@@ -45,15 +46,46 @@ function commissionText(s: Sale): string {
   return "—";
 }
 
+function collectionEarningsText(e: CollectionEarningsSummary): string {
+  const lines = [
+    "Collection earnings (net of the platform fee):",
+    `  held ${e.holdDays} days:   ${formatCents(e.pendingCents)}`,
+    `  available:      ${formatCents(e.availableCents)}  (paid out daily from ${formatCents(e.minPayoutCents)}, to the Stripe account of \`payouts setup\`)`,
+    `  paid:           ${formatCents(e.paidCents)}`,
+  ];
+  if (e.payouts.length) {
+    lines.push(
+      "",
+      table(
+        e.payouts.map((p) => [p.createdAt.slice(0, 10), formatCents(p.cents), p.status, p.paidAt?.slice(0, 10) ?? "", p.status === "paid" ? (p.transferId ?? "") : (p.lastError ?? "")]),
+        ["scheduled", "amount", "status", "paid", "note"],
+      ),
+    );
+  }
+  return lines.join("\n");
+}
+
 export function registerPayoutsCommands(program: Command) {
   const payouts = program
     .command("payouts")
-    .description("Get paid with Stripe: payouts status (subcommands: setup, rate, link, sales)")
+    .description("Get paid with Stripe: payouts status (subcommands: setup, rate, link, sales, collections)")
     .option("--refresh", "re-read the status from Stripe")
     .action(async (opts: { refresh?: boolean }) => {
       try {
         const { payouts: p } = await requireAuth().payouts(!!opts.refresh);
         print(p, payoutsText);
+      } catch (err) {
+        fail(err);
+      }
+    });
+
+  payouts
+    .command("collections")
+    .description("What your collections earned and their payouts")
+    .action(async () => {
+      try {
+        const { earnings } = await requireAuth().collectionEarnings();
+        print(earnings, collectionEarningsText);
       } catch (err) {
         fail(err);
       }
